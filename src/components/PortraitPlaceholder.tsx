@@ -15,7 +15,6 @@ export default function PortraitPlaceholder({ src = '', alt = 'Nyéki Ágnes por
         <path d="M116 139c8 7 18 7 26 0" fill="none" stroke="#63353E" strokeLinecap="round" strokeWidth="2" />
         <path d="M86 181c13 10 27 15 43 15 17 0 31-5 44-15" fill="none" stroke="#FDC7BC" strokeLinecap="round" strokeWidth="3" opacity=".8" />
       </svg>
-      <span className="portrait-placeholder__label">PORTRÉFOTÓ HELYE</span>
     </div>
   )
 }

@@ -6,9 +6,9 @@ import {
   ShieldCheck, Sparkles, Workflow, Wrench,
 } from 'lucide-react'
 import Footer from '../components/Footer'
-import PortraitPlaceholder from '../components/PortraitPlaceholder'
 import { useJamie } from '../context/JamieContext'
 import { CONTACT_FORM_ENDPOINT } from '../config/integrations'
+import DemoPreviewModal, { type ActiveDemo } from '../components/DemoPreviewModal'
 
 const services = [
   {
@@ -19,7 +19,7 @@ const services = [
     details: [
       ['Egyedi weblapok és landing oldalak', 'Áttekinthető, mobilbarát oldalak, amelyek érthetően mutatják meg, mit kínálsz.'],
       ['Webshopok kivitelezése', 'Könnyen kezelhető rendelési folyamatok és letisztult termékoldalak.'],
-      ['Átadás utáni segítség', 'Nem hagylak magadra a kész oldallal. Segítek frissíteni, bővíteni és javítani, ha szükség van rá.'],
+      ['Átadás utáni segítség', 'Nem hagylak magadra a kész oldallal. Hosszú távú támogatást és karbantartást is vállalok, hogy mindig működjön a rendszer.'],
     ],
     result: 'Egy rendben tartott, profi webes felület, amivel nem kell naponta foglalkoznod.',
     className: 'service-card--one',
@@ -162,6 +162,7 @@ export default function HomePage() {
   const { openJamie } = useJamie()
   const location = useLocation()
   const [openQuestion, setOpenQuestion] = useState<number | null>(0)
+  const [activeDemo, setActiveDemo] = useState<ActiveDemo>(null)
 
   useEffect(() => {
     if (location.hash) {
@@ -190,9 +191,9 @@ export default function HomePage() {
             <div className="hero-visual__orbit orbit-one" /><div className="hero-visual__orbit orbit-two" />
             <div className="hero-note"><span className="note-star">✳</span><span>Kevesebb káosz.<br /><strong>Több fókusz.</strong></span></div>
             <div className="dashboard-card">
-              <div className="dashboard-top"><span className="dashboard-brand"><span className="mini-mark">A</span> Ági · vállalkozói háttértámogatás</span><span className="dashboard-menu">•••</span></div>
+              <div className="dashboard-top"><span className="dashboard-brand"><span className="mini-mark"><img src="/assets/brand/logo-dark-letteronly-transparent.png" className="mini-logo" alt="Nyéki Ági" /></span> Nyéki Ági · a hátországod</span><span className="dashboard-menu">•••</span></div>
               <div className="dashboard-welcome"><div><span className="dashboard-kicker">A vállalkozásod, egyben</span><h3>Jó reggelt! <span>☀</span></h3></div><div className="avatar-placeholder">Á</div></div>
-              <div className="dashboard-row"><div className="dashboard-icon dashboard-icon--rose"><MessageCircle size={18} /></div><div><strong>Ügyfélüzenet</strong><small>Jamie válaszolt · most</small></div><span className="dashboard-check"><Check size={14} /></span></div>
+              <div className="dashboard-row"><div className="dashboard-icon dashboard-icon--rose"><MessageCircle size={18} /></div><div><strong>Ügyfélüzenetek érkeztek?</strong><small>Jamie már válaszolt!</small></div><span className="dashboard-check"><Check size={14} /></span></div>
               <div className="dashboard-row"><div className="dashboard-icon dashboard-icon--peach"><Workflow size={18} /></div><div><strong>Heti admin rendezve</strong><small>Számlák és teendők</small></div><span className="dashboard-check"><Check size={14} /></span></div>
               <div className="focus-card"><span className="focus-icon"><Sparkles size={16} /></span><span><small>A mai fókuszod</small><strong>Azt csinálni, amit szeretsz.</strong></span><ArrowUpRight size={15} /></div>
             </div>
@@ -207,9 +208,9 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading eyebrow="Ismerős helyzet?" title="Nő a vállalkozásod, de egyre nehezebb lépést tartani a teendőkkel?" />
           <div className="problem-grid">
-            <article className="problem-card"><span className="problem-index">01 / A napod</span><div className="problem-icon"><Clock3 size={21} /></div><h3>Egyszerre sok mindent csinálsz</h3><p>Reggel ügyfelekkel foglalkozol, délután szakmai munkát végzel, este pedig még az e-maileket és a számlákat rendezgeted.</p></article>
-            <article className="problem-card problem-card--tint"><span className="problem-index">02 / Az online tér</span><div className="problem-icon"><MonitorSmartphone size={21} /></div><h3>Az oldalad nem tart lépést veled</h3><p>A weboldalad vagy webshopod működik, de frissíteni kellene. Amikor végre ráérnél, egy másik ügyfél vagy feladat kerül elő.</p></article>
-            <article className="problem-card"><span className="problem-index">03 / A figyelmed</span><div className="problem-icon"><MessageCircle size={21} /></div><h3>Folyton kérdések érkeznek</h3><p>Ugyanazokra a kérdésekre válaszolsz újra és újra. Vagy megszakítják a munkádat, vagy később válaszolsz, és az érdeklődő továbbállhat.</p></article>
+            <article className="problem-card"><span className="problem-index">01 / A napod</span><div className="problem-icon"><Clock3 size={21} /></div><h3>Egyszerre sok mindent csinálsz</h3><p>A könyvelő várja a számlákat, az ügyfelek a válaszokat, a vállalkozás érdemi munkát vár, a családod meg téged. Melyik ujjadba harapsz?</p></article>
+            <article className="problem-card"><span className="problem-index">02 / Az online tér</span><div className="problem-icon"><MonitorSmartphone size={21} /></div><h3>Az oldalad nem tart lépést veled</h3><p>A weboldalad vagy webshopod működik, de frissíteni kellene. Amikor végre ráérnél, egy másik ügyfél vagy feladat kerül elő. Ráadásul a hideg is ráz az egésztől. </p></article>
+            <article className="problem-card"><span className="problem-index">03 / A figyelmed</span><div className="problem-icon"><MessageCircle size={21} /></div><h3>Folyton kérdések érkeznek</h3><p>Ugyanazokra a kérdésekre válaszolsz újra és újra. Vagy megszakítják a munkádat, vagy később válaszolsz, és az érdeklődés elillan, a vevő megveszi máshol...</p></article>
           </div>
           <div className="problem-footer"><span className="problem-footer__line" /><p>Nem kell mindent egyedül megoldanod.</p><span className="problem-footer__line" /></div>
         </div>
@@ -242,17 +243,17 @@ export default function HomePage() {
             <div className="demo-copy">
               <span className="demo-number">01 — PRÓBÁLD KI</span>
               <h3>Kérdezd Jamiet, tedd próbára!</h3>
-              <p>A jobb alsó sarokban találod Jamie chatablakát. Kérdezd meg tőle a szolgáltatásokról, a folyamatokról, vagy arról, hogyan segíthetne a saját vállalkozásodban. Célja, hogy érthetően válaszoljon, és ne kelljen mindent neked újra elmondanod.</p>
+              <p>A jobb alsó sarokban találod Jamie chatablakát. Kérdezz tőle a szolgáltatásokról, a folyamatokról, vagy arról, hogyan segíthetne a saját vállalkozásodban. Célja, hogy érthetően válaszoljon, és ne kelljen mindent Neked elmondanod újra és újra.</p>
               <button className="button button--light" type="button" onClick={openJamie}>Chat megnyitása most <MessageCircle size={16} /></button>
             </div>
           </div>
           <div className="demo-projects">
             <div className="demo-projects__intro"><span className="demo-number">02 — MŰKÖDŐ RENDSZEREK</span><h3>Digitális megoldások, működés közben.</h3><p>Kattints a kártyákra, és nézd meg, milyen lehetőségeket rejt egy jól felépített rendszer.</p></div>
-            <button className="project-card project-card--note" type="button" data-cal-namespace="15min" data-cal-link="agnes-nyeki-e9ev9d/15min" data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'>
+            <button className="project-card project-card--note" type="button" onClick={() => setActiveDemo('saas')}>
               <div className="project-art project-art--notes"><div className="notes-window"><div className="notes-top"><span /><span /><span /></div><div className="notes-title">A gondolatból<br /><em>rendszer lesz.</em></div><div className="notes-lines"><i /><i /><i /></div><div className="notes-stamp">NG</div></div><span className="project-chip"><Code2 size={13} /> SAAS · KONCEPCIÓ</span></div>
               <div className="project-card__copy"><div><h4>Ötletből működő webalkalmazás</h4><p>Egyedi webalkalmazás és gamifikált rendszerfejlesztés — saját SaaS architektúra.</p></div><span className="project-arrow"><MoveUpRight size={17} /></span></div>
             </button>
-            <button className="project-card project-card--booking" type="button" data-cal-namespace="15min" data-cal-link="agnes-nyeki-e9ev9d/15min" data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'>
+            <button className="project-card project-card--booking" type="button" onClick={() => setActiveDemo('studio')}>
               <div className="project-art project-art--booking"><div className="mini-site"><span className="mini-site__brand">studio <i>alma</i></span><div className="mini-site__title">A te következő<br />jó döntésed.</div><span className="mini-site__button">Foglalj egy időpontot <ChevronRight size={12} /></span><div className="mini-site__orb" /></div><span className="project-chip"><PenTool size={13} /> WEB · AI</span></div>
               <div className="project-card__copy"><div><h4>Ügyfeleket fogadó digitális tér</h4><p>Szolgáltatói landing oldal időpontfoglalóval és AI előszűrővel — koncepciódemó.</p></div><span className="project-arrow"><MoveUpRight size={17} /></span></div>
             </button>
@@ -275,16 +276,15 @@ export default function HomePage() {
       <section className="about-section section-pad" id="rolam">
         <div className="container about-grid">
           <div className="about-visual">
-            <div className="about-frame"><PortraitPlaceholder /><span className="about-spark about-spark--one">✳</span><span className="about-spark about-spark--two">✳</span><div className="about-caption"><span>Nyéki Ágnes</span><small>Rendszerépítés · Automatizáció · Támogatás</small></div></div>
-            <span className="about-note">négy gyerekkel<br />az életben is tanultam rendszerezni</span>
+            <div className="about-frame"><img src="/assets/profile/profil_alap.png" alt="Nyéki Ágnes szemből, business öltözékben." className="about-image" /><span className="about-spark about-spark--one">✳</span><span className="about-spark about-spark--two">✳</span><div className="about-caption"><span>Nyéki Ágnes</span><small>Rendszerépítés · Automatizáció · Támogatás</small></div></div>
           </div>
           <div className="about-copy">
             <span className="eyebrow">A rendszerek mögött egy ember van</span>
             <h2>Miért pont én?</h2>
             <p className="about-greeting">Szia, Ági vagyok.</p>
-            <p>Nem csak kóddal dolgozom, hanem úgy gondolkodom, hogyan tegyen egy vállalkozás működését könnyebbé. Korábban nemzetközi nagyvállalati környezetben dolgoztam, ma modern webes technológiákkal és automatizálással segítek cégeknek.</p>
-            <p>Tudom, milyen érzés, amikor a munka és a magánélet egyszerre kér figyelmet. Helyetted nem hozok több tennivalót – inkább olyan megoldást építek, ami leveszi a válladról a visszatérő teendőket.</p>
-            <p>Nem sablonokat erőltetek rád. Először meghallgatom, hol akad el a működés, utána egyszerűen és érthetően javaslok tovább lépést.</p>
+            <p>Nem csak kóddal dolgozom, vállalkozások működését teszem könnyebbé. Korábban nemzetközi nagyvállalati környezetben dolgoztam, ma modern webes technológiákkal és automatizálással segítek cégeknek, vállalkozóknak.</p>
+            <p>Tudom, milyen érzés, amikor a munka és a magánélet egyszerre kér figyelmet. Négy gyerek mellett nagy gyakorlatot szereztem a rendszerekkel. Olyan megoldást építek, ami leveszi a válladról a visszatérő teendőket.</p>
+            <p>Nem sablonokat erőltetek rád. Először meghallgatom, hol akad el a működés, utána egyszerűen és érthetően javaslok továbblépést.</p>
             <div className="about-proof"><span><Code2 size={17} /> Fejlesztői szemlélet</span><span><Wrench size={17} /> Gyakorlatias megoldások</span><span><ShieldCheck size={17} /> Bizalmi együttműködés</span></div>
             <button className="text-link" type="button" data-cal-namespace="15min" data-cal-link="agnes-nyeki-e9ev9d/15min" data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'>Ismerjük meg egymást <ArrowRight size={16} /></button>
           </div>
@@ -315,6 +315,7 @@ export default function HomePage() {
           <div className="contact-form-wrap"><div className="form-heading"><span className="form-kicker">ÍRJ NEKEM</span><h3>Miben segíthetek?</h3><p>Nem kell kész tervvel érkezned — pár mondat is elég.</p></div><QuickContactForm /></div>
         </div>
       </section>
+      <DemoPreviewModal activeDemo={activeDemo} onClose={() => setActiveDemo(null)} />
       <Footer />
     </main>
   )
