@@ -241,28 +241,30 @@ export default function JamieWidgetSlot() {
 
   return (
     <div className="jamie-widget">
-      {isJamieOpen && (
-        <section className="chat-window" aria-label={t.jamie.windowLabel}>
-          <div className="chat-window__header">
-            <div className="jamie-avatar">J</div>
-            <div>
-              <strong>Jamie</strong>
-              <span>
-                <i className="status-dot" /> {t.jamie.subtitle}
-              </span>
-            </div>
-            <button
-              type="button"
-              className="icon-button chat-close"
-              onClick={closeJamie}
-              aria-label={t.jamie.closeChat}
-            >
-              <X size={19} />
-            </button>
+      <section
+        className="chat-window"
+        aria-label={t.jamie.windowLabel}
+        hidden={!isJamieOpen}
+      >
+        <div className="chat-window__header">
+          <div className="jamie-avatar">J</div>
+          <div>
+            <strong>Jamie</strong>
+            <span>
+              <i className="status-dot" /> {t.jamie.subtitle}
+            </span>
           </div>
-          <JamieMountPoint />
-        </section>
-      )}
+          <button
+            type="button"
+            className="icon-button chat-close"
+            onClick={closeJamie}
+            aria-label={t.jamie.closeChat}
+          >
+            <X size={19} />
+          </button>
+        </div>
+        <JamieMountPoint />
+      </section>
       {!isJamieOpen && (
         <button
           className="chat-launcher"

@@ -3073,6 +3073,10 @@ textarea:focus-visible {
   max-height: min(540px, calc(100vh - 105px));
 }
 
+.chat-window[hidden] {
+  display: none;
+}
+
 .jamie-mount {
   display: flex;
   flex-direction: column;

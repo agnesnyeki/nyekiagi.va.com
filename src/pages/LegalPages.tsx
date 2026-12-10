@@ -110,6 +110,7 @@ export function PrivacyPage() {
           <tr><td>Render Services, Inc.</td><td>{p.renderAddress}</td><td>{p.renderPurpose}</td></tr>
           <tr><td>Google Ireland Limited / Google LLC</td><td>{p.googleAddress}</td><td>{p.googlePurpose}</td></tr>
           <tr><td>Plus Five Five, Inc. (Resend)</td><td>{p.resendAddress}</td><td>{p.resendPurpose}</td></tr>
+          <tr><td>FormSubmit</td><td>{p.formSubmitAddress}</td><td>{p.formSubmitPurpose}</td></tr>
           <tr><td>{p.bookingProvider}</td><td>{p.bookingProviderAddress}</td><td>{p.bookingProviderPurpose}</td></tr>
           <tr><td>{p.invoiceProvider}</td><td>{p.invoiceProviderAddress}</td><td>{p.invoiceProviderPurpose}</td></tr>
           <tr><td>{p.accountant}</td><td>{p.accountantAddress}</td><td>{p.accountantPurpose}</td></tr>

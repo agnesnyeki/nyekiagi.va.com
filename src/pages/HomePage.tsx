@@ -83,10 +83,16 @@ function QuickContactForm() {
 
     setStatus('sending')
     try {
+      const formData = Object.fromEntries(new FormData(form))
       const response = await fetch(CONTACT_FORM_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          _subject: 'New website enquiry',
+          _template: 'table',
+          _captcha: 'false',
+        }),
       })
       if (!response.ok) throw new Error(`Contact form request failed with status ${response.status}`)
       setStatus('sent')
