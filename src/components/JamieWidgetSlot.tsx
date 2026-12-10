@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type FormEvent } from 'react'
 import { getCalApi } from '@calcom/embed-react'
-import { ArrowUpRight, Calendar, MessageCircle, Send, X } from 'lucide-react'
+import { ArrowUpRight, Calendar, MessageCircle, Minus, Send, X } from 'lucide-react'
 import { useJamie } from '../context/JamieContext'
 import { useLanguage } from '../context/LanguageContext'
 import { askJamie, pingJamieHealth, type HistoryTurn } from '../services/jamieApi'
@@ -70,13 +70,74 @@ function saveSessionMessages(messages: ChatMessage[]): void {
   }
 }
 
-export function JamieMountPoint() {
+export interface JamieMountHandle {
+  requestDelete: () => void
+}
+
+interface JamieMountProps {
+  isJamieOpen: boolean
+  closeJamie: () => void
+}
+
+export const JamieMountPoint = forwardRef<JamieMountHandle, JamieMountProps>(function JamieMountPoint(
+  { isJamieOpen, closeJamie },
+  ref,
+) {
   const { language, t } = useLanguage()
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadSessionMessages())
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isWakingUp, setIsWakingUp] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
+  const conversationGenerationRef = useRef(0)
+
+  useEffect(() => {
+    if (!isJamieOpen) setShowDeleteConfirm(false)
+  }, [isJamieOpen])
+
+  function hasConversation(): boolean {
+    if (messages.some((message) => message.id !== 'welcome')) return true
+
+    try {
+      const raw = sessionStorage.getItem(SESSION_STORAGE_KEY)
+      if (!raw) return false
+      const parsed = JSON.parse(raw) as { expiresAt?: number; messages?: ChatMessage[] }
+      return Boolean(
+        parsed.expiresAt &&
+        Date.now() <= parsed.expiresAt &&
+        Array.isArray(parsed.messages) &&
+        parsed.messages.some((message) => message.id !== 'welcome'),
+      )
+    } catch {
+      return false
+    }
+  }
+
+  function clearConversation() {
+    conversationGenerationRef.current += 1
+    try {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY)
+    } catch {
+      // The UI reset and chat close should still complete in restricted storage contexts.
+    }
+    setMessages([WELCOME_MESSAGE])
+    setInput('')
+    setIsLoading(false)
+    setIsWakingUp(false)
+    setShowDeleteConfirm(false)
+    closeJamie()
+  }
+
+  useImperativeHandle(ref, () => ({
+    requestDelete: () => {
+      if (hasConversation()) {
+        setShowDeleteConfirm(true)
+      } else {
+        closeJamie()
+      }
+    },
+  }))
 
   useEffect(() => {
     saveSessionMessages(messages)
@@ -122,6 +183,7 @@ export function JamieMountPoint() {
     setInput('')
     setIsLoading(true)
     setIsWakingUp(false)
+    const generation = conversationGenerationRef.current
 
     const wakeupTimer = window.setTimeout(() => {
       setIsWakingUp(true)
@@ -129,6 +191,7 @@ export function JamieMountPoint() {
 
     try {
       const reply = await askJamie(trimmed, historyToSend, language)
+      if (generation !== conversationGenerationRef.current) return
       setMessages((prev) => {
         const updated = prev.map((m) => {
           if (m.id !== userMsgId) return m
@@ -163,14 +226,41 @@ export function JamieMountPoint() {
       })
     } finally {
       window.clearTimeout(wakeupTimer)
-      setIsLoading(false)
-      setIsWakingUp(false)
+      if (generation === conversationGenerationRef.current) {
+        setIsLoading(false)
+        setIsWakingUp(false)
+      }
     }
   }
 
   return (
     <div className="jamie-mount">
-      <div className="chat-messages" role="log" aria-live="polite">
+      {showDeleteConfirm && (
+        <div className="chat-confirm-bar" role="alert">
+          <p>{t.jamie.confirmDeleteText}</p>
+          <div className="chat-confirm-bar__actions">
+            <button
+              type="button"
+              className="chat-confirm-bar__delete"
+              onClick={clearConversation}
+            >
+              {t.jamie.confirmDeleteYes}
+            </button>
+            <button
+              type="button"
+              className="chat-confirm-bar__cancel"
+              onClick={() => setShowDeleteConfirm(false)}
+            >
+              {t.jamie.confirmDeleteCancel}
+            </button>
+          </div>
+        </div>
+      )}
+      <div
+        className={`chat-messages ${showDeleteConfirm ? 'chat-messages--confirming' : ''}`}
+        role="log"
+        aria-live="polite"
+      >
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -229,11 +319,12 @@ export function JamieMountPoint() {
       </form>
     </div>
   )
-}
+})
 
 export default function JamieWidgetSlot() {
   const { isJamieOpen, openJamie, closeJamie } = useJamie()
   const { t } = useLanguage()
+  const mountRef = useRef<JamieMountHandle | null>(null)
 
   useEffect(() => {
     pingJamieHealth()
@@ -254,16 +345,28 @@ export default function JamieWidgetSlot() {
               <i className="status-dot" /> {t.jamie.subtitle}
             </span>
           </div>
-          <button
-            type="button"
-            className="icon-button chat-close"
-            onClick={closeJamie}
-            aria-label={t.jamie.closeChat}
-          >
-            <X size={19} />
-          </button>
+          <div className="chat-window__actions">
+            <button
+              type="button"
+              className="icon-button chat-minimize"
+              onClick={closeJamie}
+              aria-label={t.jamie.minimizeChat}
+              title={t.jamie.minimizeChat}
+            >
+              <Minus size={19} />
+            </button>
+            <button
+              type="button"
+              className="icon-button chat-close"
+              onClick={() => mountRef.current?.requestDelete()}
+              aria-label={t.jamie.deleteAndCloseChat}
+              title={t.jamie.deleteAndCloseChat}
+            >
+              <X size={19} />
+            </button>
+          </div>
         </div>
-        <JamieMountPoint />
+        <JamieMountPoint ref={mountRef} isJamieOpen={isJamieOpen} closeJamie={closeJamie} />
       </section>
       {!isJamieOpen && (
         <button

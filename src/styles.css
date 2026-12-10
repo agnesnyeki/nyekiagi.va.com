@@ -2122,6 +2122,72 @@ textarea:focus-visible {
   font-size: 8px;
 }
 
+.chat-window__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.chat-confirm-bar {
+  width: calc(100% + 28px);
+  margin: -14px -14px 0;
+  padding: 10px 14px;
+  background: var(--blush);
+  border-bottom: 1px solid #e6d5d0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.chat-confirm-bar p {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.chat-confirm-bar__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.chat-confirm-bar__delete {
+  background: var(--brand);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 4px;
+  border: 0;
+  cursor: pointer;
+}
+
+.chat-confirm-bar__delete:hover {
+  background: var(--brand-dark);
+}
+
+.chat-confirm-bar__cancel {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.chat-confirm-bar__delete:focus-visible,
+.chat-confirm-bar__cancel:focus-visible,
+.icon-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .status-dot {
   width: 6px;
   height: 6px;
@@ -3093,6 +3159,10 @@ textarea:focus-visible {
   overflow-y: auto;
   max-height: 360px;
   padding-right: 4px;
+}
+
+.chat-messages--confirming {
+  max-height: 260px;
 }
 
 .chat-bubble__text {
