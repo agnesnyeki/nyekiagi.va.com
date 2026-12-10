@@ -1,9 +1,17 @@
 import { JAMIE_PROXY_BASE } from '../config/integrations'
+import type { Language } from '../context/LanguageContext'
+import { en, hu } from '../i18n/translations'
+
+export interface HistoryTurn {
+  role: 'user' | 'assistant'
+  content: string
+}
 
 export interface JamieReplyResult {
   text: string
   showBookingCta: boolean
   isError?: boolean
+  isPiiBlocked?: boolean
 }
 
 interface BackendQueryPayload {
@@ -30,23 +38,42 @@ export function pingJamieHealth(): void {
   })
 }
 
-export async function askJamie(question: string): Promise<JamieReplyResult> {
+export async function askJamie(
+  question: string,
+  chatHistory: HistoryTurn[] = [],
+  language: Language = 'hu',
+): Promise<JamieReplyResult> {
+  const t = language === 'en' ? en.jamie : hu.jamie
+
   try {
     const response = await fetch(`${JAMIE_PROXY_BASE}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({
+        question,
+        chatHistory,
+        siteLanguage: language,
+      }),
     })
 
     if (response.status === 429) {
       return {
-        text: 'Most túl sok kérdés érkezett rövid idő alatt. Kérlek, várj egy percet, és próbáld újra!',
+        text: t.apiRateLimit,
         showBookingCta: false,
         isError: true,
       }
     }
 
     const payload = (await response.json()) as BackendQueryPayload
+
+    if (payload?.error?.code === 'PII_DETECTED') {
+      return {
+        text: t.apiPiiBlocked,
+        showBookingCta: false,
+        isError: true,
+        isPiiBlocked: true,
+      }
+    }
 
     if (payload?.data?.answer) {
       const rawAnswer = payload.data.answer
@@ -62,19 +89,19 @@ export async function askJamie(question: string): Promise<JamieReplyResult> {
 
     if (!response.ok || !payload.success) {
       return {
-        text: 'Most nem tudtam feldolgozni a kérdést. Próbáld újra egy pillanat múlva, vagy foglalj egy rövid konzultációt!',
+        text: t.apiUnavailable,
         showBookingCta: true,
         isError: true,
       }
     }
 
     return {
-      text: 'Erre most nem találtam pontos választ, de egy 15 perces beszélgetésben Ági szívesen átbeszéli veled.',
+      text: t.apiNoAnswer,
       showBookingCta: true,
     }
   } catch {
     return {
-      text: 'Nem sikerült elérni a szervert. Ellenőrizd az internetkapcsolatodat, és próbáld újra!',
+      text: t.apiNetworkError,
       showBookingCta: false,
       isError: true,
     }

@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/LanguageContext'
+import LanguageToggle from './LanguageToggle'
 import Logo from './Logo'
 
 const links = [
-  ['Szolgáltatások', 'szolgaltatasok'],
-  ['Próbáld ki Jamie-t', 'jamie-demo'],
-  ['Rólam', 'rolam'],
-  ['GYIK', 'gyik'],
-]
+  ['services', 'szolgaltatasok'],
+  ['jamie', 'jamie-demo'],
+  ['about', 'rolam'],
+  ['faq', 'gyik'],
+] as const
 
 export default function Header() {
+  const { t } = useLanguage()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -29,16 +32,17 @@ export default function Header() {
         <button
           className="menu-toggle"
           type="button"
-          aria-label={isMenuOpen ? 'Menü bezárása' : 'Menü megnyitása'}
+          aria-label={isMenuOpen ? t.header.menuClose : t.header.menuOpen}
           aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen((open) => !open)}
         >
           {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-        <nav className={`main-nav${isMenuOpen ? ' main-nav--open' : ''}`} aria-label="Fő navigáció">
-          {links.map(([label, id]) => (
-            <Link key={id} to={`/#${id}`} onClick={() => setIsMenuOpen(false)}>{label}</Link>
+        <nav className={`main-nav${isMenuOpen ? ' main-nav--open' : ''}`} aria-label={t.header.navLabel}>
+          {links.map(([labelKey, id]) => (
+            <Link key={id} to={`/#${id}`} onClick={() => setIsMenuOpen(false)}>{t.header[labelKey]}</Link>
           ))}
+          <LanguageToggle />
           <button
             className="button button--primary header-cta"
             type="button"
@@ -47,7 +51,7 @@ export default function Header() {
             data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'
             onClick={() => setIsMenuOpen(false)}
           >
-            15 perces konzultáció <ArrowUpRight size={16} />
+            {t.header.booking} <ArrowUpRight size={16} />
           </button>
         </nav>
       </div>

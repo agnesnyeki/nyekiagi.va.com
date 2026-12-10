@@ -2,6 +2,29 @@ const BACKEND_URL = (
   process.env.JAMIE_BACKEND_URL || 'https://rag-backend-template.onrender.com/api/v1'
 ).replace(/\/$/, '')
 
+interface IncomingHistoryItem {
+  role?: unknown
+  content?: unknown
+}
+
+function sanitizeHistory(raw: unknown): Array<{ role: 'user' | 'assistant'; content: string }> {
+  if (!Array.isArray(raw)) return []
+
+  return raw
+    .slice(-6)
+    .filter(
+      (item): item is IncomingHistoryItem & { role: 'user' | 'assistant' } =>
+        typeof item === 'object' &&
+        item !== null &&
+        (item.role === 'user' || item.role === 'assistant'),
+    )
+    .map((item) => ({
+      role: item.role,
+      content: typeof item.content === 'string' ? item.content.trim().slice(0, 1000) : '',
+    }))
+    .filter((item) => item.content.length > 0)
+}
+
 export async function POST(request: Request): Promise<Response> {
   const apiKey = process.env.JAMIE_API_KEY
   if (!apiKey) {
@@ -14,7 +37,7 @@ export async function POST(request: Request): Promise<Response> {
     )
   }
 
-  let body: { question?: unknown }
+  let body: { question?: unknown; chatHistory?: unknown; siteLanguage?: unknown }
   try {
     body = await request.json()
   } catch {
@@ -35,6 +58,10 @@ export async function POST(request: Request): Promise<Response> {
     )
   }
 
+  const siteLanguage =
+    body.siteLanguage === 'en' || body.siteLanguage === 'hu' ? body.siteLanguage : null
+  const chatHistory = sanitizeHistory(body.chatHistory)
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'X-API-Key': apiKey,
@@ -51,8 +78,10 @@ export async function POST(request: Request): Promise<Response> {
       headers,
       body: JSON.stringify({
         question,
+        chat_history: chatHistory,
         llm_provider: 'openai',
-        language: 'hu',
+        language: 'auto',
+        site_language: siteLanguage,
       }),
     })
 

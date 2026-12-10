@@ -2286,6 +2286,12 @@ textarea:focus-visible {
   justify-content: space-between;
 }
 
+.legal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
 .legal-back {
   display: inline-flex;
   align-items: center;
@@ -3826,5 +3832,101 @@ textarea:focus-visible {
 
   .demo-preview-footer .demo-preview-primary {
     width: 100%;
+  }
+}
+
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  color: #77716f;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.language-toggle__option {
+  min-width: 28px;
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 0;
+  color: #77716f;
+  background: transparent;
+  cursor: pointer;
+  font: 500 11px/1.2 var(--sans);
+  letter-spacing: .08em;
+  transition: color .18s;
+}
+
+.language-toggle__option:hover {
+  color: var(--brand);
+}
+
+.language-toggle__option.is-active {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.language-toggle__divider {
+  color: var(--border);
+  font-size: 10px;
+}
+
+.main-nav .language-toggle {
+  margin-left: 2px;
+}
+
+.footer-bottom .language-toggle {
+  color: #c0b6b1;
+}
+
+.footer-bottom .language-toggle__option {
+  min-width: 25px;
+  min-height: 28px;
+  color: #c0b6b1;
+  font-size: 9px;
+}
+
+.footer-bottom .language-toggle__option.is-active,
+.footer-bottom .language-toggle__option:hover {
+  color: var(--peach);
+}
+
+.legal-translation-note {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--brand);
+  color: #665f5c;
+  background: var(--blush);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .main-nav .language-toggle {
+    align-self: flex-start;
+    min-height: 44px;
+    margin-top: 6px;
+    margin-left: -2px;
+  }
+
+  .main-nav .language-toggle__option {
+    min-width: 38px;
+    min-height: 40px;
+  }
+
+  .footer-bottom .language-toggle {
+    align-self: flex-start;
+  }
+
+  .legal-header-inner {
+    gap: 12px;
+  }
+
+  .legal-header-actions {
+    gap: 8px;
   }
 }

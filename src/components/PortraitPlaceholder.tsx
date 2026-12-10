@@ -1,13 +1,18 @@
+import { useLanguage } from '../context/LanguageContext'
+
 interface PortraitPlaceholderProps {
   src?: string
   alt?: string
 }
 
-export default function PortraitPlaceholder({ src = '', alt = 'Nyéki Ágnes portréja' }: PortraitPlaceholderProps) {
-  if (src) return <img className="portrait-image" src={src} alt={alt} />
+export default function PortraitPlaceholder({ src, alt }: PortraitPlaceholderProps) {
+  const { t } = useLanguage()
+  const imageAlt = alt ?? t.home.about.imageAlt
+
+  if (src) return <img className="portrait-image" src={src} alt={imageAlt} />
 
   return (
-    <div className="portrait-placeholder" role="img" aria-label={`${alt} — cserélhető képhelyőrző`}>
+    <div className="portrait-placeholder" role="img" aria-label={`${imageAlt} — ${t.home.about.portraitPlaceholder}`}>
       <svg viewBox="0 0 220 270" aria-hidden="true">
         <path d="M37 265c3-51 26-78 70-87 5-1 9-5 9-11v-8c-18-11-29-34-29-58V76c0-34 22-55 54-55s54 21 54 55v25c0 25-11 47-29 59v8c0 5 4 9 9 10 43 9 66 36 69 87Z" fill="#7B454E" opacity=".92" />
         <path d="M84 94c1-30 20-48 53-48 28 0 47 17 48 45-12-5-23-15-30-27-13 18-39 28-71 30Z" fill="#3D3B3B" />
