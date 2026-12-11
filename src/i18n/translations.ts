@@ -75,7 +75,7 @@ export const hu = {
       attention: 'A figyelmed',
       attentionTitle: 'Folyton kérdések érkeznek',
       attentionCopy: 'Ugyanazokra a kérdésekre válaszolsz újra és újra. Vagy megszakítják a munkádat, vagy később válaszolsz, és az érdeklődés elillan, a vevő megveszi máshol...',
-      footer: 'Nem kell mindent egyedül megoldanod.',
+      footer: 'Csináljuk együtt, és szárnyalj!',
     },
     services: {
       eyebrow: 'Amiben segíthetek',
